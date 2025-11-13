@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cold Email Backend Tester</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        input[type="file"] {
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .response-area {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            border: 2px solid #e0e0e0;
+            min-height: 100px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .response-area.success {
+            border-color: #4caf50;
+            background: #f1f8f4;
+        }
+
+        .response-area.error {
+            border-color: #f44336;
+            background: #fef1f0;
+        }
+
+        .response-area.loading {
+            border-color: #2196f3;
+            background: #e3f2fd;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-indicator.online {
+            background: #4caf50;
+            box-shadow: 0 0 8px #4caf50;
+        }
+
+        .status-indicator.offline {
+            background: #f44336;
+            box-shadow: 0 0 8px #f44336;
+        }
+
+        .status-indicator.checking {
+            background: #ff9800;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .info-box strong {
+            color: #1976d2;
+        }
+
+        .excel-template {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        .excel-template code {
+            background: #fff;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+
+        .loader {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Cold Email Backend Tester</h1>
+            <p>Test your cold email service endpoints</p>
+        </div>
+
+        <div class="content">
+            <!-- Health Check Section -->
+            <div class="section">
+                <h2>1. Health Check</h2>
+                <div class="form-group">
+                    <label>
+                        <span class="status-indicator checking" id="healthStatus"></span>
+                        Backend URL:
+                    </label>
+                    <input type="text" id="backendUrl" value="http://localhost:5000" placeholder="http://localhost:5000">
+                </div>
+                <button onclick="checkHealth()">Check Health</button>
+                <div class="response-area" id="healthResponse">Click "Check Health" to test the /health endpoint</div>
+            </div>
+
+            <!-- Upload Excel Section -->
+            <div class="section">
+                <h2>2. Upload Excel File</h2>
+                <div class="info-box">
+                    <strong>Endpoint:</strong> POST /upload<br>
+                    <strong>Function:</strong> Uploads an Excel file with recipient data, generates AI cold emails, uploads to S3, and sends via SES
+                </div>
+
+                <div class="excel-template">
+                    <strong>Excel Format Required:</strong><br>
+                    Your Excel file should have these columns:<br>
+                    <code>name</code> | <code>email</code> | <code>subject</code><br><br>
+                    Example:<br>
+                    John Doe | john@example.com | Partnership Opportunity
+                </div>
+
+                <div class="form-group">
+                    <label>Select Excel File (.xlsx, .xls):</label>
+                    <input type="file" id="excelFile" accept=".xlsx,.xls">
+                </div>
+
+                <button onclick="uploadFile()">Upload & Process</button>
+                <div class="response-area" id="uploadResponse">Select a file and click "Upload & Process"</div>
+            </div>
+
+            <!-- Test Data Generator -->
+            <div class="section">
+                <h2>3. Sample Excel Generator</h2>
+                <div class="info-box">
+                    Don't have a test Excel file? Click below to download a sample template with test data.
+                </div>
+                <button onclick="downloadSampleExcel()">Download Sample Excel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        // Auto-check health on load
+        window.addEventListener('load', () => {
+            setTimeout(checkHealth, 500);
+        });
+
+        async function checkHealth() {
+            const url = document.getElementById('backendUrl').value;
+            const responseArea = document.getElementById('healthResponse');
+            const statusIndicator = document.getElementById('healthStatus');
+
+            responseArea.className = 'response-area loading';
+            responseArea.textContent = 'Checking backend health...';
+            statusIndicator.className = 'status-indicator checking';
+
+            try {
+                const response = await fetch(`${url}/health`);
+                const data = await response.json();
+
+                responseArea.className = 'response-area success';
+                responseArea.textContent = `✓ Backend is healthy!\n\nResponse:\n${JSON.stringify(data, null, 2)}`;
+                statusIndicator.className = 'status-indicator online';
+            } catch (error) {
+                responseArea.className = 'response-area error';
+                responseArea.textContent = `✗ Failed to connect to backend\n\nError: ${error.message}\n\nMake sure your backend is running on ${url}`;
+                statusIndicator.className = 'status-indicator offline';
+            }
+        }
+
+        async function uploadFile() {
+            const url = document.getElementById('backendUrl').value;
+            const fileInput = document.getElementById('excelFile');
+            const responseArea = document.getElementById('uploadResponse');
+
+            if (!fileInput.files.length) {
+                responseArea.className = 'response-area error';
+                responseArea.textContent = '✗ Please select a file first';
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const formData = new FormData();
+            formData.append('file', file);
+
+            responseArea.className = 'response-area loading';
+            responseArea.textContent = 'Uploading file and processing emails...\n\nThis may take a while depending on the number of recipients.\nThe backend will:\n1. Parse the Excel file\n2. Generate AI cold emails\n3. Upload to S3\n4. Send via AWS SES';
+
+            try {
+                const response = await fetch(`${url}/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    responseArea.className = 'response-area success';
+                    responseArea.textContent = `✓ Upload successful!\n\nResults:\n${JSON.stringify(data, null, 2)}`;
+                } else {
+                    responseArea.className = 'response-area error';
+                    responseArea.textContent = `✗ Upload failed\n\nStatus: ${response.status}\nError:\n${JSON.stringify(data, null, 2)}`;
+                }
+            } catch (error) {
+                responseArea.className = 'response-area error';
+                responseArea.textContent = `✗ Request failed\n\nError: ${error.message}`;
+            }
+        }
+
+        function downloadSampleExcel() {
+            // Create sample data
+            const sampleData = [
+                { name: 'John Doe', email: 'john.doe@example.com', subject: 'Partnership Opportunity' },
+                { name: 'Jane Smith', email: 'jane.smith@example.com', subject: 'Collaboration Proposal' },
+                { name: 'Bob Johnson', email: 'bob.johnson@example.com', subject: 'Business Inquiry' }
+            ];
+
+            // Create worksheet
+            const ws = XLSX.utils.json_to_sheet(sampleData);
+
+            // Create workbook
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Recipients');
+
+            // Download
+            XLSX.writeFile(wb, 'sample-cold-email-recipients.xlsx');
+        }
+    </script>
+</body>
+</html>
